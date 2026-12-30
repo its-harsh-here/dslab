@@ -40,7 +40,7 @@ export function ThemeToggle() {
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7.5 7.5 0 0 0 20 14.5z" />
       </svg>
-      Dark mode
+      <span className="theme-toggle-name">Dark mode</span>
     </button>
   );
 }
