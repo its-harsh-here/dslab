@@ -532,11 +532,50 @@ kbd {
   animation-delay: 0.2s;
 }
 
+/* The "Star on GitHub" link, first in the group at the right of the header.
+   Hover: the star fills, turns and grows. */
+.star-link {
+  display: inline-flex;
+  margin-left: auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--glass-strong);
+  color: var(--text);
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.star-link:hover,
+.star-link:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 14px -2px var(--accent-glow);
+}
+
+.star-link svg {
+  width: 16px;
+  height: 16px;
+  fill: transparent;
+  stroke: var(--warn-strong);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.25s ease;
+}
+
+.star-link:hover svg,
+.star-link:focus-visible svg {
+  fill: var(--warn-strong);
+  transform: rotate(72deg) scale(1.2);
+}
+
 /* The "Dark mode" switch, last in the header (top right). Pressed = dark is on,
    marked like the current structure in the list. */
 .theme-toggle {
   display: inline-flex;
-  margin-left: auto;
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
@@ -2188,6 +2227,33 @@ details.panel summary {
 
 /* The system asks for less motion: no decoration moves. Frames still advance,
    and the player itself shows them without sliding (player.ts). */
+/* --- Phones: the header's names are shortened to fit one line --------------- */
+
+@media (max-width: 480px) {
+  .app-header {
+    gap: 8px;
+  }
+
+  .icon-button {
+    flex: none;
+  }
+
+  .star-link,
+  .theme-toggle {
+    height: 34px;
+  }
+
+  /* "Star" and the moon icon; the full names stay for screen readers. */
+  .star-link-rest,
+  .theme-toggle-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -110,6 +110,38 @@ test('the logo reacts to a click and to playback, and so does the tab icon', asy
   await expect(icon).toHaveAttribute('href', original!);
 });
 
+test('the header links to the repository, on a phone too', { tag: '@smoke' }, async ({ page }) => {
+  await open(page, 'avl');
+  const link = page.getByRole('link', { name: 'Star on GitHub' });
+  await expect(link).toHaveAttribute('href', 'https://github.com/its-harsh-here/dslab');
+  await expect(link).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect(link).toBeInViewport({ ratio: 1 });
+  const darkMode = page.getByRole('button', { name: 'Dark mode' });
+  await expect(darkMode).toBeInViewport({ ratio: 1 });
+  // One line each, and the sidebar button keeps its size.
+  expect((await link.boundingBox())!.height).toBeLessThan(40);
+  expect((await darkMode.boundingBox())!.height).toBeLessThan(40);
+  expect((await page.locator('.sidebar-toggle').boundingBox())!.width).toBe(36);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('the page names a share picture that the site serves at the stated size', { tag: '@smoke' }, async ({ page }) => {
+  await page.goto('./');
+  const content = (property: string) => page.locator(`meta[property="${property}"]`).getAttribute('content');
+  const address = (await content('og:image'))!;
+  const site = 'https://its-harsh-here.github.io/dslab/';
+  expect(address.startsWith(site)).toBe(true);
+  // The same file from this build.
+  const size = await page.evaluate(async (src) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    return [String(image.naturalWidth), String(image.naturalHeight)];
+  }, address.slice(site.length));
+  expect(size).toEqual([await content('og:image:width'), await content('og:image:height')]);
+});
+
 test('the DSLab title leads to the overview, which credits the developer', async ({ page }) => {
   await open(page, 'avl');
   await page.locator('.brand-link').click();
