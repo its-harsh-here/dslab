@@ -1,11 +1,11 @@
-# DSLab — Interactive Data Structure Simulator
+# DSLab engineering rules
 
 College C++ data-structures project. A C++17 engine implements every structure and
 algorithm. It compiles natively (CMake, for tests) and to WebAssembly (Emscripten +
 Embind) for a React + TypeScript + Vite site that renders with SVG. No backend.
 
-Before changing engine code, read docs/architecture.md and docs/operation-contract.md
-(wire schema, error codes, limits, decisions). The milestone checklist is docs/plan.md.
+Before changing engine code, read architecture.md and operation-contract.md
+(wire schema, error codes, limits, decisions). The milestone checklist is plan.md.
 
 ## Commands (keep this list current)
 - `npm run test:cpp` — native CMake build (build/native) + doctest tests
@@ -28,8 +28,7 @@ Before changing engine code, read docs/architecture.md and docs/operation-contra
   source these explicitly when a command needs them. Pinned emsdk version: .emsdk-version.
 - Playwright: bundled Chromium only. Never `channel: "chrome"`; Chrome does not exist
   for Linux ARM64.
-- Never run `sudo`; I have to type the password. Put privileged steps in a script and
-  ask me to run it.
+- Privileged steps (`sudo`) go in scripts/setup-system.sh, run by the owner.
 
 ## Engineering rules (non-negotiable)
 1. We implement the teaching structures (stack, queue, deque, singly, doubly and
@@ -50,7 +49,7 @@ Before changing engine code, read docs/architecture.md and docs/operation-contra
 7. Frames are emitted from inside the real algorithm as it runs, never reconstructed.
 8. A rejected operation leaves engine state unchanged.
 9. Values are 32-bit signed ints; at most 200 nodes per structure; trace and history
-   memory are bounded (bounds: docs/operation-contract.md, section 8).
+   memory are bounded (bounds: operation-contract.md, section 8).
 10. Duplicates: allowed in linear structures, the ordinary binary tree and the heaps;
     rejected in BST, AVL, red-black and splay trees and in the hash table (a set).
 11. Keep algorithmic complexity separate from tracing and rendering cost.
@@ -58,18 +57,18 @@ Before changing engine code, read docs/architecture.md and docs/operation-contra
     Prefer clarity over cleverness.
 
 ## Testing rules
-- IMPORTANT: Never weaken, skip or delete a test to make it pass. If a test looks
-  wrong, explain why and wait for me.
+- Never weaken, skip or delete a test to make it pass. If a test looks wrong, raise it
+  with the owner first.
 - Write native tests before wiring a structure to the UI.
-- Never report a check as passing unless you ran it. Show the command and its output.
+- Never report a check as passing unless it was run. Show the command and its output.
 - Tree structures need an independent invariant checker, run after every operation in tests.
 
-## Course conventions (decided; see Decisions in docs/operation-contract.md)
+## Course conventions (decided; see Decisions in operation-contract.md)
 - Stack and queue are linked nodes. Two-child delete uses the in-order successor node,
-  relinked, never value-copied. AVL (docs/avl.md): height(NIL) 0, leaf 1, balance =
-  h(left) − h(right), parent pointers + fix-up walk. Red-black (docs/red-black.md): CLRS,
+  relinked, never value-copied. AVL (avl.md): height(NIL) 0, leaf 1, balance =
+  h(left) − h(right), parent pointers + fix-up walk. Red-black (red-black.md): CLRS,
   one black NIL sentinel owned by the tree; mirror fix-up cases have `…Mirror` step IDs.
-- Milestone 10 structures (docs/new-structures.md): circular list stores only `tail`;
+- Milestone 10 structures (new-structures.md): circular list stores only `tail`;
   heaps are an array of node pointers, a swap exchanges slots (IDs stay with values);
   splay = BST + splay of the node reached (delete splays the old parent; a rejected
   operation never splays; search is undoable); hash table = 7 buckets, value mod 7,
@@ -91,7 +90,6 @@ web/src/generated/ is Emscripten output (gitignored), never edited by hand.
 - Stay inside the current milestone's scope; stop when its definition of done is met.
 - Keep JSON serialization separate from algorithm classes.
 - Third-party code: only vendored nlohmann/json (engine/src/json and tests) and
-  doctest (tests) in engine/third_party (see VERSION.md). Ask before adding anything else.
+  doctest (tests) in engine/third_party (see VERSION.md). Ask the owner before adding
+  anything else.
 - Keep native and Emscripten build directories separate. Never commit build output.
-- When compacting, keep the list of modified files, failing tests and the commands
-  used to run them.

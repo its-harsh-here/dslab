@@ -374,7 +374,7 @@ SVG ◀─ render ◀─ layout ◀─ animation ◀─ player ◀─ JSON.parse
 | WebAssembly | `build/wasm` | `npm run build:wasm` | `scripts/build-wasm.sh` sources emsdk, runs `emcmake cmake` and copies outputs to `web/src/generated/` |
 | Website | `dist/` | `npm run build` | Vite, `root: "web"`, `build.outDir: "../dist"`, `base: "/dslab/"` (the GitHub Pages path) |
 
-The native and Wasm build directories never share a cache (docs/engineering-rules.md). All of them are
+The native and Wasm build directories never share a cache (engineering-rules.md). All of them are
 gitignored already (`build/`, `dist/`, `*.wasm`). Milestone 2 adds `web/src/generated/`
 to `.gitignore`.
 
@@ -507,8 +507,8 @@ Memory bounds (exact numbers in operation-contract.md, "Limits"):
 
 ```
 dslab/
-├── docs/engineering-rules.md                     project instructions (keep under ~80 lines)
-├── package.json                  npm scripts listed in docs/engineering-rules.md          (milestone 2)
+├── docs/engineering-rules.md     the project rules: commands, engineering and testing rules
+├── package.json                  npm scripts (listed in docs/engineering-rules.md)
 ├── .emsdk-version                the pinned Emscripten version (one line) (milestone 9)
 ├── .github/workflows/deploy.yml  tests, build, smoke tests, GitHub Pages  (milestone 9)
 ├── vite.config.ts                root "web", outDir "../dist", base "/dslab/"

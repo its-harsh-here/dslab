@@ -9,7 +9,7 @@ step IDs. The wire schema they share with the first seven structures is in
 The pseudocode below is the catalog text (`engine/src/Catalog.cpp`), and each listing is
 also a comment above its function in the structure's `.cpp` file.
 
-Every rule of docs/engineering-rules.md holds for these structures too: the algorithms are C++ (no
+Every rule of engineering-rules.md holds for these structures too: the algorithms are C++ (no
 `std::deque`, `std::list`, `std::priority_queue`, `std::push_heap`, `std::unordered_set`),
 nodes have stable IDs, a `NodePool` owns every node, frames are recorded inside the
 running algorithm, a rejected operation changes nothing, and each structure has an

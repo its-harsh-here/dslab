@@ -22,7 +22,7 @@ A milestone is done only when all of these hold, in addition to its own definiti
 - [ ] Every new error path has a rejection test: snapshot, ID counter and history are
       unchanged afterwards.
 - [ ] architecture.md (file list), operation-contract.md (if behaviour changed) and the
-      docs/engineering-rules.md command list match the code.
+      engineering-rules.md command list match the code.
 - [ ] No build output (`build/`, `dist/`, `web/src/generated/`, `*.wasm`) is committed.
 - [ ] The hand-over lists the files changed and any failing or flaky test with the exact
       command that shows it.
@@ -41,7 +41,7 @@ Goal: agree on the architecture and contract before writing code.
 - [x] docs/operation-contract.md (with two worked examples, both validated as JSON
       and against the frame invariants)
 - [x] docs/plan.md
-- [x] docs/engineering-rules.md checked against the rules; layout, conventions and third-party lines updated.
+- [x] engineering-rules.md checked against the rules; layout, conventions and third-party lines updated.
 - [ ] Owner has read the four documents and accepted or amended the decisions list.
 
 **Definition of done:** the four documents exist and agree with each other, and the owner
@@ -62,7 +62,7 @@ section, and a 10-line click-to-SVG explanation. Items marked *deferred* move to
 milestone named after them.
 
 Project skeleton:
-- [x] `package.json` with the scripts in docs/engineering-rules.md; React 19.3.1, Vite 8.3.5, TypeScript
+- [x] `package.json` with the scripts in engineering-rules.md; React 19.3.1, Vite 8.3.5, TypeScript
       7.0.2, `@vitejs/plugin-react` 6.1.2 pinned exactly; versions in toolchain.md.
       `@playwright/test` *deferred* (with `test:e2e`).
 - [x] `CMakeLists.txt` and `CMakePresets.json` (`native` → `build/native`, `asan` →
@@ -479,7 +479,7 @@ snapshot shape and drawing); array-based circular queue (decision D1 keeps queue
 - [x] Live tab icon (`web/src/ui/useFavicon.ts`): animates during playback and on a logo
       click, back to `favicon.svg` when idle; new gradient `favicon.svg` (animated in
       browsers that animate SVG icons) and a matching `apple-touch-icon.png`.
-- [x] Design direction recorded in docs/engineering-rules.md: as interactive as possible.
+- [x] Design direction recorded in engineering-rules.md: as interactive as possible.
 - [x] Test for the logo and tab icon in `web/e2e/shell.spec.ts`.
 
 ### Milestone 10, third follow-up (owner's request, 2026-11-14)
