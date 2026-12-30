@@ -440,7 +440,7 @@ pop: the stack is empty."
 | `INDEX_OUT_OF_RANGE` | `insertAt` with an index outside 0…n |
 | `NODE_NOT_FOUND` | the selected node no longer exists |
 | `ROOT_EXISTS`, `CHILD_EXISTS` | adding a root to a non-empty tree, or a child where one exists |
-| `DUPLICATE_VALUE` | inserting a value already in a BST, AVL or red-black tree |
+| `DUPLICATE_VALUE` | inserting a value already in a BST, AVL, red-black or splay tree, or a hash table |
 | `VALUE_NOT_FOUND` | deleting a value that is not in the tree |
 | `NOTHING_TO_UNDO`, `NOTHING_TO_REDO` | undo or redo with an empty list |
 | `IMPORT_INVALID` | an import file that breaks any rule above |
@@ -709,8 +709,8 @@ and the server `url` in `playwright.config.ts`, to `/<name>/`.
 - **Size and values:** at most 200 nodes per structure, values are 32-bit signed
   integers, and node IDs are never reused. Large trees get small on screen; use zoom
   and pan.
-- **Duplicates** are rejected in the BST, AVL and red-black trees (they are allowed in
-  the linear structures and the ordinary binary tree).
+- **Duplicates** are rejected in the BST, AVL, red-black and splay trees, and the hash
+  table (they are allowed in the linear structures, both heaps and the ordinary binary tree).
 - **Nothing is saved between visits.** All state lives in the page, and reloading starts
   empty. Use Export to keep a structure.
 - **Undo history** is 50 steps per structure, undo and redo together. It covers only
