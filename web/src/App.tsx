@@ -24,6 +24,7 @@ import { createPlayers, type Players } from './playback/players';
 import { BrandMark } from './ui/BrandMark';
 import type { StageCommands } from './ui/Stage';
 import { Home } from './ui/Home';
+import { StarLink } from './ui/StarLink';
 import { StructureNav, type View } from './ui/StructureNav';
 import { STRUCTURE_INFO } from './ui/structures';
 import { ThemeToggle } from './ui/ThemeToggle';
@@ -101,6 +102,7 @@ export function App() {
             <h1>DSLab</h1>
           </a>
         </div>
+        <StarLink />
         <ThemeToggle />
       </header>
       {state.kind === 'loading' && (
