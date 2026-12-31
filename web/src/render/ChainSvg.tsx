@@ -51,10 +51,15 @@ export function ChainSvg({ frame, layout, viewBox, entry, exit, label, showIndic
         if (!from) return null;
         const y1 = from.y + H / 2 + LINK_GAP;
         if (node.prev === null || node.prev === undefined) {
+          // Before head and tail swap, a reversed prev link reaches the old tail from the left.
+          const rightward = snapshot.nodes.some((other) =>
+            other.prev === node.id && (layout.nodes.get(other.id)?.x ?? from.x) < from.x);
+          const start = rightward ? from.x + W : from.x;
+          const direction = rightward ? 1 : -1;
           return (
             <g key={`null-prev-${node.id}`} className="null-link">
-              <line x1={from.x} y1={y1} x2={from.x - 20} y2={y1} markerEnd={arrows.normal} />
-              <text x={from.x - 24} y={y1 + 4} textAnchor="end">NULL</text>
+              <line x1={start} y1={y1} x2={start + direction * 20} y2={y1} markerEnd={arrows.normal} />
+              <text x={start + direction * 24} y={y1 + 4} textAnchor={rightward ? 'start' : 'end'}>NULL</text>
             </g>
           );
         }

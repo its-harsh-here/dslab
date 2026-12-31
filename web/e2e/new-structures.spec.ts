@@ -68,6 +68,35 @@ test('doubly linked list: every step of an insert near the tail, then a delete w
   await expectEveryStep(page, deleted, 'free');
 });
 
+test('doubly linked list: both NULL labels stay outside the links when the ends swap', { tag: '@smoke' }, async ({ page }) => {
+  await open(page, 'doublyList');
+  const values = [10, 20, 30, 40];
+  await batch(page, values.join(', '), 'Append all');
+  await page.getByRole('button', { name: 'Reverse', exact: true }).click();
+  const inserts = values.map((value, index) => ({ structure: 'doublyList', operation: 'insertAt', args: { index, value } }));
+  const responses = await replay(page, [...inserts, { structure: 'doublyList', operation: 'reverse' }]);
+  await expectEveryStep(page, responses.at(-1)!, 'free');
+
+  // After the last flip the lower (prev) NULL belongs to the right of 40.
+  // Once head and tail swap, 40 and its NULL are on the left again.
+  for (const index of [values.length, values.length + 1]) {
+    await seek(page, index);
+    const [upper, lower] = await page.locator('.stage .null-link text').evaluateAll((labels) =>
+      labels.map((label) => {
+        const { left, right, top } = label.getBoundingClientRect();
+        return { left, right, top };
+      }).sort((a, b) => a.top - b.top));
+    const [left, right] = index === values.length ? [upper, lower] : [lower, upper];
+    const boxes = await page.locator('.stage .node-body').evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()));
+    const stage = await page.locator('.stage .structure-svg').boundingBox();
+    expect(left.left).toBeGreaterThanOrEqual(stage!.x);
+    expect(left.right).toBeLessThan(Math.min(...boxes.map((box) => box.left)));
+    expect(right.left).toBeGreaterThan(Math.max(...boxes.map((box) => box.right)));
+    expect(right.right).toBeLessThanOrEqual(stage!.x + stage!.width);
+  }
+});
+
 test('circular list: every step of an insert and a rotation on the ring', { tag: '@smoke' }, async ({ page }) => {
   await open(page, 'circularList');
   await page.locator('#circularlist-value').fill('7');
