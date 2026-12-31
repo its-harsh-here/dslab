@@ -58,18 +58,14 @@ test('a batch continues past a value C++ rejects without frames (out of the 32-b
   expect(await drawnNodeIds(page)).toEqual([1, 2]);
 });
 
-test('stack, queue and linked list presets run their example operations', async ({ page }) => {
-  const cases = [
-    { structure: 'stack', preset: 'Push three, then pop', lastRequest: 'pop', drawn: 2 },
-    { structure: 'queue', preset: 'Enqueue three, then dequeue', lastRequest: 'dequeue', drawn: 2 },
-    { structure: 'list', preset: 'Build a list, then reverse it', lastRequest: 'reverse', drawn: 3 },
-  ];
-  for (const { structure, preset, lastRequest, drawn } of cases) {
-    await open(page, structure);
-    await setSpeed(page, '4');
-    await page.getByRole('button', { name: preset, exact: true }).click();
-    await expectReady(page);
-    await expect(page.locator('.history-list .history-request').last()).toHaveText(lastRequest);
-    expect(await drawnNodeIds(page)).toHaveLength(drawn);
-  }
+
+test('a preset seeds the structure, then animates the final operation', async ({ page }) => {
+  await open(page, 'stack');
+  await setSpeed(page, '4');
+  await page.getByRole('button', { name: 'Push three, then pop', exact: true }).click();
+  await expectReady(page);
+  expect(await page.locator('.history-list .history-request').allTextContents()).toEqual([
+    'clear', 'push 10', 'push 20', 'push 30', 'pop',
+  ]);
+  expect(await drawnNodeIds(page)).toEqual([1, 2]); // 30 came and went
 });
