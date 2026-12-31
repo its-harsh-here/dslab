@@ -366,6 +366,7 @@ same nodes moving to new places, and edges follow the moving nodes.
 | Pan | drag | `Shift` + arrows |
 | Undo / redo the last operation | **Undo** / **Redo** | `Ctrl+Z` / `Ctrl+Y` (or `Ctrl+Shift+Z`) |
 | Leave a text box | | `Esc` |
+| Show the list of shortcuts | **Keyboard shortcuts** | `?` |
 
 Keys work when the focus is not in a text box. Pausing always lands on one exact frame.
 Stepping backwards is instant, because every frame's layout is computed once.

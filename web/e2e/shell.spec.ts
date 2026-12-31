@@ -34,6 +34,25 @@ test('the sidebar hides and shows with its button and Ctrl+B, and the choice is 
   await expect(nav).toBeHidden();
 });
 
+test('? opens the keyboard shortcuts and scrolls to them, but types in a text box', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 500 });
+  await open(page, 'stack');
+  const shortcuts = page.locator('details.shortcuts');
+  await expect(shortcuts).not.toHaveAttribute('open');
+  await expect(shortcuts).not.toBeInViewport();
+
+  await page.locator('#stack-value').click();
+  await page.keyboard.press('?');
+  await expect(shortcuts).not.toHaveAttribute('open');
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('?');
+  await expect(shortcuts).toHaveAttribute('open');
+  await expect(shortcuts.locator('dt', { hasText: '?' })).toBeInViewport();
+  await page.keyboard.press('?'); // it opens the list, and never closes it
+  await expect(shortcuts).toHaveAttribute('open');
+});
+
 test('phone: the structure list is a drawer that closes after choosing', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, 'stack');

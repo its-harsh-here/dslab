@@ -66,7 +66,7 @@ export function Workspace<S extends Snapshot>(props: WorkspaceProps<S>) {
           complexity={listing?.complexity ?? null} />
         <TextView snapshot={frame.snapshot} />
         <details className="panel shortcuts">
-          <summary>Keyboard shortcuts</summary>
+          <summary aria-keyshortcuts="?">Keyboard shortcuts</summary>
           <dl>
             {SHORTCUTS.map(([keys, action]) => (
               <div key={keys}>
