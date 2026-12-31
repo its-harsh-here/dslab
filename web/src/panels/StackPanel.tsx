@@ -39,6 +39,16 @@ export function StackPanel({ player, catalog, stageCommands }: PanelProps<StackS
         </>
       }
       examples={{
+        presets: [
+          {
+            name: 'Push three, then pop',
+            steps: [
+              ...setUp<StackSnapshot>('push', [10, 20]),
+              animated<StackSnapshot>('push', 30),
+              { operation: 'pop', animate: true },
+            ],
+          },
+        ],
         batch: { button: 'Push all', step: (value) => animated('push', value) },
         random: (random, count) => setUp('push', randomValues(random, count)),
       }}

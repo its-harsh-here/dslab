@@ -68,6 +68,18 @@ export function ListPanel({ player, catalog, stageCommands }: PanelProps<ListSna
         </>
       }
       examples={{
+        presets: [
+          {
+            name: 'Build a list, then reverse it',
+            steps: [
+              { operation: 'clear', animate: false },
+              append(10, false),
+              append(20, false),
+              append(30, false),
+              { operation: 'reverse', animate: true },
+            ],
+          },
+        ],
         batch: { button: 'Append all', step: (value) => append(value, true) },
         random: (random, count) => [
           { operation: 'clear', animate: false },

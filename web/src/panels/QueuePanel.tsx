@@ -40,6 +40,16 @@ export function QueuePanel({ player, catalog, stageCommands }: PanelProps<QueueS
         </>
       }
       examples={{
+        presets: [
+          {
+            name: 'Enqueue three, then dequeue',
+            steps: [
+              ...setUp<QueueSnapshot>('enqueue', [10, 20]),
+              animated<QueueSnapshot>('enqueue', 30),
+              { operation: 'dequeue', animate: true },
+            ],
+          },
+        ],
         batch: { button: 'Enqueue all', step: (value) => animated('enqueue', value) },
         random: (random, count) => setUp('enqueue', randomValues(random, count)),
       }}

@@ -57,3 +57,15 @@ test('a batch continues past a value C++ rejects without frames (out of the 32-b
   await expect(page.locator('.history-list li').nth(1)).toContainText('VALUE_OUT_OF_RANGE');
   expect(await drawnNodeIds(page)).toEqual([1, 2]);
 });
+
+
+test('a preset seeds the structure, then animates the final operation', async ({ page }) => {
+  await open(page, 'stack');
+  await setSpeed(page, '4');
+  await page.getByRole('button', { name: 'Push three, then pop', exact: true }).click();
+  await expectReady(page);
+  expect(await page.locator('.history-list .history-request').allTextContents()).toEqual([
+    'clear', 'push 10', 'push 20', 'push 30', 'pop',
+  ]);
+  expect(await drawnNodeIds(page)).toEqual([1, 2]); // 30 came and went
+});
