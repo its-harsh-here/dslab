@@ -360,7 +360,7 @@ same nodes moving to new places, and edges follow the moving nodes.
 | First step | the slider | `Home` |
 | Jump to the result (also finishes a waiting batch) | **Jump to result** | `End` |
 | Replay from the start | **Replay** | `R` |
-| Slower / faster (0.5×, 1×, 2×, 4×; 1× = 600 ms per step) | **Speed** | `[` / `]` |
+| Slower / faster (0.5×, 1×, 2×, 4×; 1× = 600 ms per step), for all structures and remembered | **Speed** | `[` / `]` |
 | Any step | the slider ("Step 4 of 13") | — |
 | Zoom in / out / fit | **+** / **−** / **Fit** | `+` / `-` / `0` |
 | Pan | drag | `Shift` + arrows |

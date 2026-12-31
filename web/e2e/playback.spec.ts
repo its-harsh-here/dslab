@@ -162,3 +162,37 @@ test('keyboard: R replays the operation on screen and End jumps to its result', 
   expect(await stepOf(page)).toEqual([total, total]);
   expect(await page.locator('.history-list .history-request').allTextContents()).toEqual(['enqueue 4', 'enqueue 5', 'enqueue 6']);
 });
+
+test('the speed carries over between structures and after a reload, and still works with storage blocked', async ({ page }) => {
+  const speed = page.locator('.speed select');
+  const choose = (name: string) => page.locator('.structure-nav button', { hasText: name }).first().click();
+  await open(page, 'avl');
+  await expect(speed).toHaveValue('1');
+  await setSpeed(page, '2');
+  await choose('Red-black tree');
+  await expect(speed).toHaveValue('2');
+  // The keys change it for every structure too.
+  await page.keyboard.press(']');
+  await expect(speed).toHaveValue('4');
+  await choose('AVL tree');
+  await expect(speed).toHaveValue('4');
+
+  await page.reload();
+  await expectReady(page);
+  await expect(speed).toHaveValue('4');
+
+  // A saved value that is not one of the speeds is ignored.
+  await page.evaluate(() => localStorage.setItem('dslab-speed', '3'));
+  await page.reload();
+  await expectReady(page);
+  await expect(speed).toHaveValue('1');
+
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('blocked', 'SecurityError'); } });
+  });
+  await page.reload();
+  await expectReady(page);
+  await setSpeed(page, '0.5');
+  await choose('Red-black tree');
+  await expect(speed).toHaveValue('0.5');
+});

@@ -19,6 +19,21 @@ import { createAnimation, finalLayout, type Animation } from './animation';
 export const SPEEDS = [0.5, 1, 2, 4] as const;
 export type Speed = (typeof SPEEDS)[number];
 
+// One speed for all structures, saved in this browser (localStorage) for the next visit.
+const SPEED_KEY = 'dslab-speed';
+let sharedSpeed = savedSpeed();
+/** Tells every player about a new speed. */
+const speedListeners = new Set<(speed: Speed) => void>();
+
+function savedSpeed(): Speed {
+  try {
+    const saved = localStorage.getItem(SPEED_KEY);
+    return SPEEDS.find((speed) => String(speed) === saved) ?? 1;
+  } catch {
+    return 1; // Storage can be blocked (some private windows).
+  }
+}
+
 /** How long one frame stays on screen at 1×, and how much of that its nodes spend moving. */
 const FRAME_MS = 600;
 const MOVE_MS = 360;
@@ -103,7 +118,7 @@ export class Player<S extends Snapshot> {
       index: animation.frames.length - 1,
       t: 1,
       playing: false,
-      speed: 1,
+      speed: sharedSpeed,
       queued: 0,
       undoCount: initial.history?.undo ?? 0,
       redoCount: initial.history?.redo ?? 0,
@@ -112,6 +127,7 @@ export class Player<S extends Snapshot> {
       history: [],
       crash: null,
     };
+    speedListeners.add((speed) => this.update({ speed }));
   }
 
   readonly subscribe = (listener: () => void): (() => void) => {
@@ -312,8 +328,15 @@ export class Player<S extends Snapshot> {
     this.start();
   }
 
+  /** Sets the speed of every structure and remembers it. */
   setSpeed(speed: Speed) {
-    this.update({ speed });
+    sharedSpeed = speed;
+    for (const listener of speedListeners) listener(speed);
+    try {
+      localStorage.setItem(SPEED_KEY, String(speed));
+    } catch {
+      // Storage can be blocked: the speed still changes, it is just not remembered.
+    }
   }
 
   /** Frame `index` with its nodes already in place. */
