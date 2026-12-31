@@ -248,6 +248,8 @@ export async function expectStepMatchesFrame(page: Page, frame: FrameJson, index
       expect(Math.abs(Math.hypot(edge.x2 - b.x, edge.y2 - b.y) - 24), `edge ${edge.id} reaches its child`).toBeLessThan(0.5);
     } else if (shape === 'stack') {
       expect(near(edge.x1, edge.y1, a.x + 60, a.y + 40) && near(edge.x2, edge.y2, b.x + 60, b.y - 2), `edge ${edge.id}`).toBe(true);
+    } else if (b.x < a.x) {
+      expect(near(edge.x1, edge.y1, a.x, a.y + 20) && near(edge.x2, edge.y2, b.x + 98, b.y + 20), `edge ${edge.id}`).toBe(true);
     } else {
       expect(near(edge.x1, edge.y1, a.x + 96, a.y + 20) && near(edge.x2, edge.y2, b.x - 2, b.y + 20), `edge ${edge.id}`).toBe(true);
     }
