@@ -120,7 +120,7 @@ export const listLayout: LayoutStrategy<ListSnapshot> = {
     ]);
   },
 
-  box: { ...CHAIN_NODE, padLeft: 24, padRight: 110, padTop: 56, padBottom: 86 },
+  box: { ...CHAIN_NODE, padLeft: 70, padRight: 110, padTop: 56, padBottom: 86 },
 };
 
 // ---------------------------------------------------------------------------

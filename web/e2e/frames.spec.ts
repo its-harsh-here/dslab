@@ -3,7 +3,7 @@
 // pointer labels, explanation, step line and traversal output. The expected
 // frames come from replaying the same requests on a separate engine.
 // Tagged @smoke: CI also runs these before deploying (npm run test:e2e:smoke).
-import { expectEveryStep, finish, open, replay, test, type Request } from './support';
+import { expect, expectEveryStep, finish, open, replay, seek, test, type Request } from './support';
 
 async function batch(page: import('@playwright/test').Page, values: string, button: string) {
   await page.locator('#batch-values').fill(values);
@@ -42,6 +42,24 @@ test('list: every step of an insert in the middle', { tag: '@smoke' }, async ({ 
   }
   const responses = await replay(page, requests);
   await expectEveryStep(page, responses.at(-1)!, 'chain');
+});
+
+test('list: reversed links and NULL stay outside the nodes', { tag: '@smoke' }, async ({ page }) => {
+  await open(page, 'list');
+  const values = [10, 20, 30, 40];
+  await batch(page, values.join(', '), 'Append all');
+  await page.getByRole('button', { name: 'Reverse', exact: true }).click();
+  const inserts = values.map((value, index) => ({ structure: 'list', operation: 'insertAt', args: { index, value } }));
+  const responses = await replay(page, [...inserts, { structure: 'list', operation: 'reverse' }]);
+  await expectEveryStep(page, responses.at(-1)!, 'chain');
+
+  // After all four links flip, the nodes have not moved yet. NULL belongs left of the old head.
+  await seek(page, values.length);
+  const label = await page.locator('.stage .null-link text').boundingBox();
+  const head = await page.locator('.stage [data-node-id="1"] .node-body').boundingBox();
+  const stage = await page.locator('.stage .structure-svg').boundingBox();
+  expect(label!.x).toBeGreaterThanOrEqual(stage!.x);
+  expect(label!.x + label!.width).toBeLessThan(head!.x);
 });
 
 test('binary tree: every step of an in-order traversal, with the output building up', { tag: '@smoke' }, async ({ page }) => {

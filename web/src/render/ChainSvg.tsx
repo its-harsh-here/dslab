@@ -77,10 +77,15 @@ export function ChainSvg({ frame, layout, viewBox, entry, exit, label, showIndic
         const x1 = from.x + W;
         const y1 = from.y + H / 2 + lift;
         if (node.next === null) {
+          // Keep NULL on the free side when a reversed link arrives from the right.
+          const leftward = snapshot.nodes.some((other) =>
+            other.next === node.id && (layout.nodes.get(other.id)?.x ?? from.x) > from.x);
+          const start = leftward ? from.x : x1;
+          const direction = leftward ? -1 : 1;
           return (
             <g key={`null-${node.id}`} className="null-link">
-              <line x1={x1} y1={y1} x2={x1 + 22} y2={y1} markerEnd={arrows.normal} />
-              <text x={x1 + 26} y={y1 + 4}>NULL</text>
+              <line x1={start} y1={y1} x2={start + direction * 22} y2={y1} markerEnd={arrows.normal} />
+              <text x={start + direction * 26} y={y1 + 4} textAnchor={leftward ? 'end' : 'start'}>NULL</text>
             </g>
           );
         }
@@ -89,7 +94,7 @@ export function ChainSvg({ frame, layout, viewBox, entry, exit, label, showIndic
         const id = edgeId(node.id, node.next);
         const hot = hotEdges.has(id);
         // In the middle of a reversal a next link can point left: leave from the left side then.
-        const leftward = doubly === true && to.x < from.x;
+        const leftward = to.x < from.x;
         return (
           <line key={id} data-edge-id={id} className={hot ? 'edge highlighted' : 'edge'}
             x1={leftward ? from.x : x1} y1={y1} x2={leftward ? to.x + W + 2 : to.x - 2} y2={to.y + H / 2 + lift}
