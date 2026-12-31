@@ -717,9 +717,6 @@ and the server `url` in `playwright.config.ts`, to `/<name>/`.
 - **Undo history** is 50 steps per structure, undo and redo together. It covers only
   operations, not the playback position or the page's operation history (which keeps
   the last 100 entries).
-- **List reverse drawing:** while a reverse is in progress, nodes keep their old places,
-  so the flipped backward arrows and the `NULL` label of the first node can overlap the
-  next node. The text view shows the links exactly.
 - **Large responses:** a traversal of a 200-node tree records 402 frames, about 6 MB of
   JSON. It works, but the time from click to first frame on slow devices has not been
   measured.
