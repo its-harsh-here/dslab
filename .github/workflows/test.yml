@@ -1,0 +1,87 @@
+# DSLab: test every pull request to main before it is merged.
+#
+# Runs the C++ tests and the full browser suite. It never deploys: that is
+# deploy.yml, which runs after a merge.
+#
+# Pull requests can come from anyone, so this uses "pull_request" with a
+# read-only token and no secrets. Never change it to "pull_request_target",
+# which would run a stranger's code with this repository's permissions.
+name: Test pull request
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request stops the older run.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpp:
+    name: C++ tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Native build and C++ tests
+        run: npm run test:cpp
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Install the pinned Emscripten (.emsdk-version)
+        run: |
+          version="$(tr -d '[:space:]' < .emsdk-version)"
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$version"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$version"
+          # scripts/build-wasm.sh finds Emscripten through EMSDK.
+          echo "EMSDK=$RUNNER_TEMP/emsdk" >> "$GITHUB_ENV"
+
+      - name: Install Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install the web dependencies (exact versions from package-lock.json)
+        run: npm ci
+
+      - name: Install Playwright's bundled Chromium
+        run: npx playwright install --with-deps --no-shell chromium
+
+      # Builds the engine, type-checks, builds the site and the native
+      # dslab_cli (for parity.spec.ts), then runs every browser test.
+      - name: Build and run all browser tests
+        run: npm run test:e2e
+
+      - name: Keep the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-browser-tests
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
