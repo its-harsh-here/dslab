@@ -19,7 +19,17 @@ export const SHORTCUTS: readonly [string, string][] = [
   ['Ctrl+Z / Ctrl+Y', 'undo / redo the last operation'],
   ['Ctrl+B', 'show / hide the sidebar'],
   ['Esc', 'leave a text box'],
+  ['?', 'show this list'],
 ];
+
+/** Opens the list of shortcuts, scrolls to it and focuses its heading, so a screen reader gets there too. */
+function showShortcuts() {
+  const list = document.querySelector<HTMLDetailsElement>('details.shortcuts');
+  if (!list) return;
+  list.open = true;
+  list.querySelector('summary')?.focus({ preventScroll: true });
+  list.scrollIntoView({ block: 'nearest' });
+}
 
 export function useKeyboardShortcuts(player: Player<Snapshot>, stage: RefObject<StageCommands | null>) {
   useEffect(() => {
@@ -91,6 +101,9 @@ export function useKeyboardShortcuts(player: Player<Snapshot>, stage: RefObject<
           break;
         case '0':
           stage.current?.fit();
+          break;
+        case '?':
+          showShortcuts();
           break;
         default:
           return;
