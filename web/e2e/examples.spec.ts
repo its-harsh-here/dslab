@@ -57,3 +57,19 @@ test('a batch continues past a value C++ rejects without frames (out of the 32-b
   await expect(page.locator('.history-list li').nth(1)).toContainText('VALUE_OUT_OF_RANGE');
   expect(await drawnNodeIds(page)).toEqual([1, 2]);
 });
+
+test('stack, queue and linked list presets run their example operations', async ({ page }) => {
+  const cases = [
+    { structure: 'stack', preset: 'Push three, then pop', lastRequest: 'pop', drawn: 2 },
+    { structure: 'queue', preset: 'Enqueue three, then dequeue', lastRequest: 'dequeue', drawn: 2 },
+    { structure: 'list', preset: 'Build a list, then reverse it', lastRequest: 'reverse', drawn: 3 },
+  ];
+  for (const { structure, preset, lastRequest, drawn } of cases) {
+    await open(page, structure);
+    await setSpeed(page, '4');
+    await page.getByRole('button', { name: preset, exact: true }).click();
+    await expectReady(page);
+    await expect(page.locator('.history-list .history-request').last()).toHaveText(lastRequest);
+    expect(await drawnNodeIds(page)).toHaveLength(drawn);
+  }
+});
