@@ -150,7 +150,7 @@ frames out one at a time, and it is freed when the call returns.
 
 - `npm run test:cpp:asan` runs the whole native suite under AddressSanitizer
   (use-after-free, double free, buffer overflows, leaks through LeakSanitizer) and
-  UndefinedBehaviorSanitizer. Last run: passed, no reports (README, "Tests").
+  UndefinedBehaviorSanitizer. Last run: passed, no reports (development.md, "Tests").
 - `test_audit.cpp`: frames never alias live nodes; engines are created, filled, reset,
   imported and destroyed repeatedly; ID exhaustion on every structure.
 - `test::run()` checks after every operation in every test that the response's snapshot

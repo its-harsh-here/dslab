@@ -118,7 +118,7 @@ Web:
 
 Checked by hand with the Playwright MCP browser (2026-10-22):
 - [x] Dev site: push 10, push 20, pop leaves only node #1 (10); 20 is gone; no console
-      errors or warnings. Screenshot: `docs/screenshots/stack-after-push10-push20-pop.png`.
+      errors or warnings.
 - [x] Pop on an empty stack shows `EMPTY_STRUCTURE` "Cannot pop: the stack is empty." and
       the picture does not change; typing `abc` sends no request.
 - [x] The production build served under a `/dslab/` sub-path works; with the `.wasm`
@@ -173,8 +173,7 @@ Web:
 - [x] Traversal output strip (`output`) and level-order queue (`pending`).
 
 End-to-end (by hand with the Playwright MCP browser; the scripted suite is milestone 6):
-- [x] Each tab: its main operations plus at least one typed error, with a screenshot in
-      `docs/screenshots/m3-*.png` and no console errors.
+- [x] Each tab: its main operations plus at least one typed error, and no console errors.
 - [x] 200 increasing values inserted into the BST, then all four traversals: they complete
       in the browser (Wasm stack depth) with 200 values each and 402 frames for the
       depth-first orders.
@@ -213,7 +212,7 @@ fix-up walk to the root instead of the recursive design first planned (contract 
       rotation is one consistent frame, so nodes and edges move together; presets for the
       four cases.
 - [x] Checked in the browser (Playwright MCP): each preset's imbalance frame and final
-      tree, `docs/screenshots/m4-avl-*.png`, no console errors.
+      tree, no console errors.
 
 **Definition of done:** all four rotation cases are demonstrable from the UI, and every
 test above passes.
@@ -254,7 +253,7 @@ properties, both fix-ups with their mirrors, the extra black, step IDs).
       name) so color is not the only signal; highlighting changes only the outline; a
       "Show NIL leaves" toggle; seven presets, one per fix-up case.
 - [x] Checked in the browser (Playwright MCP): every preset's frames, a recolor and a
-      rotation frame per preset in `docs/screenshots/m5-rb-*.png`; typing 10, 20, 30
+      rotation frame per preset; typing 10, 20, 30
       shows a recolor and a rotation and the root ends black; no console errors. (The
       automated end-to-end suite, `npm run test:e2e`, is milestone 6.)
 
@@ -292,7 +291,7 @@ Rewritten to match the milestone request. No engine algorithm changed.
 - [x] Keyboard shortcuts, accessible names, one visible focus style, reduced motion, and a
       text view of the frame on screen.
 - [x] Checked with the Playwright MCP browser: every structure mid-animation at 1440×900
-      and 390×844 (`docs/screenshots/m6-*.png`), a keyboard-only run, no console errors;
+      and 390×844, a keyboard-only run, no console errors;
       `npm run test:cpp` and `npm run build` pass.
 
 Moved to milestone 8: the automated `npm run test:e2e` suite (`@playwright/test`,
@@ -329,8 +328,7 @@ Rewritten to match the milestone request. Design: architecture.md 2.9.
       errors appear in the explanation, the result line and the history log.
 - [x] Checked with the Playwright MCP browser: an AVL tree built, undone three times,
       redone twice, exported, reset and imported (the export afterwards is byte-identical);
-      a broken file shows `IMPORT_INVALID` and leaves the tree and its export unchanged
-      (`docs/screenshots/m7-*.png`).
+      a broken file shows `IMPORT_INVALID` and leaves the tree and its export unchanged.
 
 Moved to milestone 8: the `INTERNAL_ERROR` rollback in `Engine::apply` (it can now use
 `restore()`).

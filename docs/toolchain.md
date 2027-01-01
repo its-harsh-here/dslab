@@ -5,8 +5,8 @@ Pinned tool versions for DSLab.
 The Emscripten version is written in one place only: the file
 [`.emsdk-version`](../.emsdk-version) at the repository root. `scripts/build-wasm.sh`
 and `scripts/check-env.sh` read it and refuse any other `em++`; the GitHub Actions
-workflow (`.github/workflows/deploy.yml`) installs the version it names; the README's
-install commands read it with `$(cat .emsdk-version)`. To change the version, edit that
+workflow (`.github/workflows/deploy.yml`) installs the version it names; the
+install commands in development.md read it with `$(cat .emsdk-version)`. To change the version, edit that
 file, install and activate the new version locally, and run all the tests.
 
 ## Emscripten

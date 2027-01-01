@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/its-harsh-here/dslab/security
+    about: Please report security problems privately, not in an issue.
+  - name: User guide
+    url: https://github.com/its-harsh-here/dslab/blob/main/docs/user-guide.md
+    about: How every structure, control and shortcut works.
