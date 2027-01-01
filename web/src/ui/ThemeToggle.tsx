@@ -7,6 +7,10 @@
 import { useState } from 'react';
 
 const STORAGE_KEY = 'dslab-theme'; // the same key as the script in index.html
+const THEME_COLORS: Record<Theme, string> = {
+  light: '#ffffff', // --bg in styles.css
+  dark: '#0d1117', // --bg in styles.css (dark)
+};
 
 type Theme = 'light' | 'dark';
 
@@ -17,6 +21,8 @@ function currentTheme(): Theme {
 
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {

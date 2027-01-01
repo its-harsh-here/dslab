@@ -14,6 +14,7 @@ test('light by default; the Dark mode button at the top left switches to dark an
   await open(page, 'stack');
   const html = page.locator('html');
   const toggle = page.getByRole('button', { name: 'Dark mode' });
+  const themeColor = page.locator('meta[name="theme-color"]');
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
   // The button sits in the top-left corner, before the title.
@@ -28,12 +29,14 @@ test('light by default; the Dark mode button at the top left switches to dark an
   // Light, with the button not pressed.
   await expect(html).not.toHaveAttribute('data-theme', 'dark');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(themeColor).toHaveAttribute('content', '#ffffff');
   expect(await background()).toBe(WHITE);
 
   // Dark on.
   await toggle.click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(themeColor).toHaveAttribute('content', '#0d1117');
   expect(await background()).toBe(DARK);
 
   // Remembered: the next visit opens in dark.
@@ -41,11 +44,13 @@ test('light by default; the Dark mode button at the top left switches to dark an
   await expect(statusLine(page)).toContainText('Ready');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(themeColor).toHaveAttribute('content', '#0d1117');
   expect(await background()).toBe(DARK);
 
   // And back to light.
   await toggle.click();
   await expect(html).toHaveAttribute('data-theme', 'light');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(themeColor).toHaveAttribute('content', '#ffffff');
   expect(await background()).toBe(WHITE);
 });
