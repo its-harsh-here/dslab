@@ -60,6 +60,9 @@ test('export, reset and import restore the same tree; an invalid import changes 
   expect(await drawnNodeIds(page)).toEqual([]);
 
   await importText(page, saved);
+  // The page reads the file in the background, so wait until the import has
+  // reached the history (Reset emptied it) before finishing the playback.
+  await expect(page.locator('.history-list li')).toHaveCount(1);
   await finish(page);
   expect(await drawnNodeIds(page)).toEqual(treeBefore);
   expect(await exportText(page)).toBe(saved); // byte for byte, ID counter included
