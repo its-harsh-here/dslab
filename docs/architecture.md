@@ -1,7 +1,6 @@
 # DSLab architecture
 
-Written in milestone 1 and kept current since (last update: milestone 9, deployment).
-It covers the components, who owns what, and the path from a button click to C++ and back
+This document covers the components, who owns what, and the path from a button click to C++ and back
 to SVG. Read it together with:
 
 - [operation-contract.md](operation-contract.md): operations, error codes, the JSON wire
@@ -197,12 +196,12 @@ React 19, TypeScript, Vite 8. `web/index.html` is the Vite root page.
 | `web/src/engine/` | `loadEngine.ts` (loads Wasm once; section 4), `client.ts` (`send(...) → EngineResponse`, stringify/parse, schema-version check), `protocol.ts` (hand-written read-only TypeScript types that mirror operation-contract.md). |
 | `web/src/generated/` | Emscripten output: `dslab_engine.mjs`, `dslab_engine.wasm`, `dslab_engine.d.mts`. Build output: gitignored, never edited, never committed. |
 | `web/src/state/` | Not created: each structure's state lives in its player. |
-| `web/src/playback/` | `player.ts`: one `Player` per structure, outside React (read through `useSyncExternalStore` in `usePlayer.ts`). It keeps the authoritative snapshot (`latest`) apart from the frame on screen, owns the only `requestAnimationFrame` loop (600 ms per frame at 1×, nodes move in the first 360 ms, no movement under reduced motion), sends batch steps one at a time in order, and keeps the operation history. `animation.ts`: one response's frames laid out, sampled at a frame index plus movement progress. `players.ts` creates the seven players. |
+| `web/src/playback/` | `player.ts`: one `Player` per structure, outside React (read through `useSyncExternalStore` in `usePlayer.ts`). It keeps the authoritative snapshot (`latest`) apart from the frame on screen, owns the only `requestAnimationFrame` loop (600 ms per frame at 1×, nodes move in the first 360 ms, no movement under reduced motion), sends batch steps one at a time in order, and keeps the operation history. `animation.ts`: one response's frames laid out, sampled at a frame index plus movement progress. The playback speed is shared by every structure and remembered in `localStorage`. `players.ts` creates the fourteen players. |
 | `web/src/ui/structures.tsx`, `ui/Home.tsx`, `ui/StructureNav.tsx`, `ui/useSidebar.ts` | Names, groups, one-line descriptions and icons of the structures; the overview page (animated cards); `BrandMark.tsx` (the interactive logo) and `useFavicon.ts` (the tab icon animates while an operation plays); the grouped structure list, which can be hidden on wide screens (remembered in `localStorage`, Ctrl+B) and is a drawer on narrow ones. Presentation only. |
 | `web/src/analytics.ts`, `web/index.html` | Google Tag Manager, loaded on the deployed site only (never on `localhost`); in-app page changes are pushed to `dataLayer` as `virtual_page_view`. No structure data is sent. |
 | `web/src/layout/` | `layout.ts`: the layout rule of section 3.2, interpolation, the viewBox, and the "focus" box around the nodes an operation highlights. `linear.ts`: stack, queue and list strategies, and the deque, doubly linked list, circular list (a ring) and hash table (buckets down the left, chains to the right). `tree.ts`: every tree (x = in-order rank, y = depth), with extra room below for red-black NIL leaves or for a heap's array. |
 | `web/src/render/` | `parts.tsx` (per-drawing arrow markers, box nodes, selectable nodes, pointer labels), `StackSvg.tsx`, `ChainSvg.tsx` (queue and list: FRONT/REAR, HEAD/TAIL, index labels), `RingSvg.tsx` (circular list), `HashSvg.tsx` (hash table; lights `frame.bucket`), `TreeSvg.tsx` (heap slot labels and the heap's array; L/R edge labels, ROOT marker, AVL height/balance labels, red-black fills with R/B badges and optional NIL leaves). Nodes are keyed by node ID (`data-node-id`), edges by edge ID; nodes not reachable from the entry pointer are dashed. |
-| `web/src/panels/` | One page per structure, defining only its controls, examples and drawing (`SearchTreePanel.tsx` is shared by the BST, AVL and red-black pages, which add their presets; red-black adds the "Show NIL leaves" toggle), `examples.ts` (set-up and random input), `common.tsx` (integer input), `TraversalButtons.tsx`, `EngineLoadErrorView.tsx`. Selection is always by node ID. |
+| `web/src/panels/` | One page per structure, defining only its controls, examples and drawing (`SearchTreePanel.tsx` is shared by the BST, AVL, red-black and splay pages, which add their presets; red-black adds the "Show NIL leaves" toggle), `examples.ts` (set-up and random input), `common.tsx` (integer input), `TraversalButtons.tsx`, `EngineLoadErrorView.tsx`. Selection is always by node ID. |
 | `web/src/ui/` | The shared workspace: `Workspace.tsx` (the layout), `OperationBar.tsx` (Undo, Redo, Export, Import and Reset; status line with Jump to result; examples: batch, seeded random, presets; `OpButton` is disabled while busy; Export saves C++'s text as a file, Import sends a file's text unread), `Stage.tsx` (pan, zoom, fit; readable automatic view), `PlayerBar.tsx`, `SidePanels.tsx` (explanation, pseudocode, node properties, cost, text view), `HistoryLog.tsx`, `StructureNav.tsx`, `useKeyboardShortcuts.ts`, `describe.ts`, `random.ts` (seeded generator for input values only). |
 | `web/e2e/` | The Playwright suite (`npm run test:e2e`, section 7). `support.ts` fails any test on a console error or a failed `.wasm` request and compares the screen with frames; the frames come from `window.__dslab.createEngine()`, a test hook in `loadEngine.ts` that creates a separate C++ engine from the same Wasm module (it never touches the page's own engine). |
 
@@ -221,7 +220,7 @@ Two React rules matter here, both from the React docs:
 `scripts/` holds `check-env.sh`, `setup-system.sh` (privileged; the owner runs it),
 `build-wasm.sh` and `make-parity-commands.py`. `docs/` holds these documents.
 `.emsdk-version` holds the pinned Emscripten version, the only place it is written
-(section 4). `.github/workflows/deploy.yml` is the CI and deployment workflow (section 4).
+(section 4). `.github/workflows/` holds `test.yml` (pull requests) and `deploy.yml` (`main`; section 4).
 
 ---
 
@@ -416,6 +415,10 @@ Safari 16.4+. All of them support WebAssembly exception handling.
 
 ### Continuous integration and deployment
 
+`.github/workflows/test.yml` runs on every pull request to `main`: one job runs
+`npm run test:cpp`, the other `npm run test:e2e` (every browser test). It has a read-only
+token and never deploys.
+
 `.github/workflows/deploy.yml` runs on every push to `main` (and by hand). Job `build`
 on `ubuntu-latest`: install Ninja; clone emsdk and install and activate the version in
 `.emsdk-version`; Node 24 with `npm ci` (exact versions from `package-lock.json`);
@@ -424,8 +427,7 @@ on `ubuntu-latest`: install Ninja; clone emsdk and install and activate the vers
 and the `/dslab/` asset paths) against `npm run preview`; then the official Pages actions
 `configure-pages` and `upload-pages-artifact` (`dist/`). Job `deploy` (needs `build`)
 publishes with `deploy-pages` to the `github-pages` environment. A failing test stops the
-deployment. The sanitizer suite (about 25 minutes) and the full e2e suite are run locally
-before a release, not on every push.
+deployment. The sanitizer suite (about 25 minutes) is run locally.
 
 ---
 
@@ -488,7 +490,7 @@ Memory bounds (exact numbers in operation-contract.md, "Limits"):
 | Golden protocol tests | `engine/tests/golden/*.json` | Exact request text produces the exact response (compared as ordered JSON, ignoring whitespace). The two worked examples in operation-contract.md are golden files. |
 | Sanitizers | `npm run test:cpp:asan` | All of the above under ASan + UBSan (section 4). |
 | Native versus Wasm | `web/e2e/parity.spec.ts`, `web/e2e/fixtures/parity-commands.jsonl` (written by `scripts/make-parity-commands.py`) | The same 2,653 requests (every structure and operation, invalid input, the C++ import fixtures, undo/redo, a 200-node red-black traversal, a degenerate 200-node BST that recurses 200 deep) through `dslab_cli` and through the Wasm engine of the production build: every normalized response is equal. Invalid requests leave every structure unchanged; 300 Wasm engines are created and destroyed. |
-| End-to-end | `web/e2e/*.spec.ts` | Real clicks and keys on the production build (`npm run preview`) in bundled Chromium: every step on screen matches its frame (nodes, values, IDs, colors, AVL labels, edges drawn between the drawn nodes, highlights, pointers, explanation, step line, traversal output, pseudocode line) for all seven structures; pause/resume, rapid clicking, scrubbing, keyboard, batch, random examples, reset and structure switching during playback, undo/redo, export/import and invalid import, reduced motion, pan/zoom, the phone layout. Any console error or failed `.wasm` request fails the test. |
+| End-to-end | `web/e2e/*.spec.ts` | Real clicks and keys on the production build (`npm run preview`) in bundled Chromium: every step on screen matches its frame (nodes, values, IDs, colors, AVL labels, edges drawn between the drawn nodes, highlights, pointers, explanation, step line, traversal output, pseudocode line) for all fourteen structures; pause/resume, rapid clicking, scrubbing, keyboard, batch, random examples, reset and structure switching during playback, undo/redo, export/import and invalid import, reduced motion, pan/zoom, the phone layout. Any console error or failed `.wasm` request fails the test. |
 
 ## 8. Versioning
 
@@ -507,10 +509,10 @@ Memory bounds (exact numbers in operation-contract.md, "Limits"):
 
 ```
 dslab/
-├── docs/engineering-rules.md     the project rules: commands, engineering and testing rules
+├── README.md, CONTRIBUTING.md, AGENTS.md, CODE_OF_CONDUCT.md, SECURITY.md
 ├── package.json                  npm scripts (listed in docs/engineering-rules.md)
 ├── .emsdk-version                the pinned Emscripten version (one line) (milestone 9)
-├── .github/workflows/deploy.yml  tests, build, smoke tests, GitHub Pages  (milestone 9)
+├── .github/                      workflows (test.yml, deploy.yml), issue and pull request templates
 ├── vite.config.ts                root "web", outDir "../dist", base "/dslab/"
 ├── playwright.config.ts          bundled Chromium, preview server at /dslab/ (milestone 8)
 ├── CMakeLists.txt                native + Emscripten builds               (milestone 2)
@@ -537,9 +539,7 @@ dslab/
 │   └── e2e/                      Playwright specs; fixtures/parity-commands.jsonl
 ├── scripts/                      check-env.sh, setup-system.sh, build-wasm.sh,
 │                                 make-parity-commands.py
-└── docs/                         architecture.md, operation-contract.md, plan.md, toolchain.md,
-                                  avl.md, red-black.md, complexity.md, memory.md,
-                                  trace-playback.md, demo-script.md, viva-questions.md
+└── docs/                         these documents (index: docs/README.md) and images/
 ```
 
 ---

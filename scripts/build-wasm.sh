@@ -39,7 +39,7 @@ else
 Do one of these, then run the command again:
   export EMSDK=\$HOME/tools/emsdk                 (where you installed emsdk)
   source \$HOME/tools/emsdk/emsdk_env.sh          (puts em++ on PATH)
-Installing emsdk for the first time: see README.md, 'Prerequisites'."
+Installing emsdk for the first time: see docs/development.md, 'Setup'."
 fi
 command -v emcmake > /dev/null || fail "em++ was found ($found_via), but emcmake was not. Is the emsdk installation complete?"
 
