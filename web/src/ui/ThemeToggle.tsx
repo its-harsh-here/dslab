@@ -1,4 +1,4 @@
-// The "Dark mode" switch at the top left of the page. Light is the default.
+// The "Dark mode" switch at the top right of the page. Light is the default.
 //
 // The theme is one attribute on <html>: data-theme="dark" turns on the dark
 // colours in styles.css. The choice is saved in this browser (localStorage), and
