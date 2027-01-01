@@ -37,7 +37,11 @@
          button (web/src/ui/ThemeToggle.tsx) gets it back before anything is drawn. -->
     <script>
       try {
-        if (localStorage.getItem('dslab-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (localStorage.getItem('dslab-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          var themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.setAttribute('content', '#0d1117');
+        }
       } catch {
         // Storage is blocked (some private windows): stay light.
       }
